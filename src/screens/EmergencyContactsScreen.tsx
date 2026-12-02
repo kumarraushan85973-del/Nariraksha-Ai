@@ -32,7 +32,7 @@ export function EmergencyContactsScreen() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setTrustedContactsCount]);
 
   useEffect(() => {
     refreshContacts();
