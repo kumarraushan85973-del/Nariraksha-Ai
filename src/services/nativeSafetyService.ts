@@ -17,6 +17,8 @@ interface NariRakshaNativeBridge {
   getContacts(): Promise<string>;
   saveContacts(json: string): Promise<boolean>;
   getCurrentLocation(): Promise<DeviceLocation>;
+  getAlertHistory(): Promise<string>;
+  saveAlertHistory(json: string): Promise<boolean>;
 }
 
 const nativeBridge = NativeModules.NariRakshaNative as
@@ -55,4 +57,41 @@ export async function saveTrustedContacts(
 
 export async function getDeviceLocation(): Promise<DeviceLocation> {
   return getBridge().getCurrentLocation();
+}
+
+export interface AlertHistoryItem {
+  id: string;
+  createdAt: string;
+  source: 'manual' | 'voice';
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  status: 'sms_draft_opened';
+}
+
+export async function loadAlertHistory(): Promise<AlertHistoryItem[]> {
+  const raw = await getBridge().getAlertHistory();
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) {
+    return [];
+  }
+  return parsed.filter(
+    (item): item is AlertHistoryItem =>
+      Boolean(
+        item &&
+          typeof item.id === 'string' &&
+          typeof item.createdAt === 'string' &&
+          (item.source === 'manual' || item.source === 'voice') &&
+          typeof item.latitude === 'number' &&
+          typeof item.longitude === 'number' &&
+          typeof item.accuracy === 'number' &&
+          item.status === 'sms_draft_opened',
+      ),
+  );
+}
+
+export async function saveAlertHistory(
+  items: AlertHistoryItem[],
+): Promise<void> {
+  await getBridge().saveAlertHistory(JSON.stringify(items.slice(0, 100)));
 }
