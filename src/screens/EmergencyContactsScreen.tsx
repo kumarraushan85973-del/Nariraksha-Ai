@@ -9,9 +9,11 @@ import {
   type TrustedContact,
 } from '../services/nativeSafetyService';
 import {NariRakshaColors} from '../utils/theme';
+import {useDashboardStore} from '../hooks/useDashboardStore';
 
 export function EmergencyContactsScreen() {
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
+  const setTrustedContactsCount = useDashboardStore(state => state.setTrustedContactsCount);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(true);
@@ -19,7 +21,9 @@ export function EmergencyContactsScreen() {
 
   const refreshContacts = useCallback(async () => {
     try {
-      setContacts(await loadTrustedContacts());
+      const savedContacts = await loadTrustedContacts();
+      setContacts(savedContacts);
+      setTrustedContactsCount(savedContacts.length);
     } catch (error) {
       Alert.alert(
         'Contacts unavailable',
@@ -39,6 +43,7 @@ export function EmergencyContactsScreen() {
     try {
       await saveTrustedContacts(next);
       setContacts(next);
+      setTrustedContactsCount(next.length);
     } catch (error) {
       Alert.alert(
         'Save failed',
