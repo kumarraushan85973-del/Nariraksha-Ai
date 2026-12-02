@@ -42,6 +42,21 @@ class NariRakshaModule(
   }
 
   @ReactMethod
+  fun getAlertHistory(promise: Promise) {
+    promise.resolve(preferences.getString("alert_history", "[]") ?: "[]")
+  }
+
+  @ReactMethod
+  fun saveAlertHistory(json: String, promise: Promise) {
+    try {
+      preferences.edit().putString("alert_history", json).apply()
+      promise.resolve(true)
+    } catch (error: Exception) {
+      promise.reject("HISTORY_SAVE_FAILED", "Could not save alert history.", error)
+    }
+  }
+
+  @ReactMethod
   fun getCurrentLocation(promise: Promise) {
     val hasFine = reactContext.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
     val hasCoarse = reactContext.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
