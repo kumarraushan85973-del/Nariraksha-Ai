@@ -52,8 +52,9 @@ class NariRakshaModule(
     }
 
     val manager = reactContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-    val providers = manager.getProviders(true).filter {
-      it == LocationManager.GPS_PROVIDER || it == LocationManager.NETWORK_PROVIDER
+    val providers = manager.getProviders(true).filter { provider ->
+      provider == LocationManager.NETWORK_PROVIDER ||
+        (hasFine && provider == LocationManager.GPS_PROVIDER)
     }
 
     if (providers.isEmpty()) {
@@ -71,13 +72,13 @@ class NariRakshaModule(
 
     val settled = AtomicBoolean(false)
     val handler = Handler(Looper.getMainLooper())
-    lateinit var listener: LocationListener
+    var listener: LocationListener? = null
 
     fun finish(location: Location?) {
       if (!settled.compareAndSet(false, true)) return
       handler.removeCallbacksAndMessages(null)
       try {
-        manager.removeUpdates(listener)
+        listener?.let { manager.removeUpdates(it) }
       } catch (_: Exception) {
         // The location request may already have ended.
       }
@@ -112,7 +113,7 @@ class NariRakshaModule(
 
     try {
       providers.forEach { provider ->
-        manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
+        listener?.let { manager.requestLocationUpdates(provider, 0L, 0f, it, Looper.getMainLooper()) }
       }
     } catch (error: SecurityException) {
       finish(null)
