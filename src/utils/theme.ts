@@ -1,0 +1,47 @@
+import { MD3LightTheme, type MD3Theme } from 'react-native-paper';
+
+export const NariRakshaColors = {
+  brandNavy: '#102A43',
+  brandNavyLight: '#243B53',
+  brandTeal: '#0E7C5B',
+  brandTealSoft: '#E6F4EF',
+  sosRed: '#C62828',
+  sosRedDark: '#8E0000',
+  sosRedSoft: '#FDECEA',
+  warningAmber: '#B45309',
+  warningAmberSoft: '#FEF3C7',
+  surfaceBackground: '#F4F7FA',
+  surfaceCard: '#FFFFFF',
+  borderSubtle: '#D9E2EC',
+  textPrimary: '#102A43',
+  textSecondary: '#486581',
+  textMuted: '#627D98',
+  white: '#FFFFFF',
+} as const;
+
+export const NariRakshaTheme: MD3Theme = {
+  ...MD3LightTheme,
+  roundness: 14,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: NariRakshaColors.brandNavy,
+    onPrimary: NariRakshaColors.white,
+    primaryContainer: '#DCE6F2',
+    onPrimaryContainer: NariRakshaColors.brandNavy,
+    secondary: NariRakshaColors.brandTeal,
+    onSecondary: NariRakshaColors.white,
+    secondaryContainer: NariRakshaColors.brandTealSoft,
+    onSecondaryContainer: NariRakshaColors.brandTeal,
+    error: NariRakshaColors.sosRed,
+    onError: NariRakshaColors.white,
+    errorContainer: NariRakshaColors.sosRedSoft,
+    onErrorContainer: NariRakshaColors.sosRedDark,
+    background: NariRakshaColors.surfaceBackground,
+    onBackground: NariRakshaColors.textPrimary,
+    surface: NariRakshaColors.surfaceCard,
+    onSurface: NariRakshaColors.textPrimary,
+    surfaceVariant: '#EBF0F5',
+    onSurfaceVariant: NariRakshaColors.textSecondary,
+    outline: NariRakshaColors.borderSubtle,
+  },
+};
