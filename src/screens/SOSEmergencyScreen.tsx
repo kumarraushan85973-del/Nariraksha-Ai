@@ -6,7 +6,12 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useDashboardStore} from '../hooks/useDashboardStore';
 import type {RootStackParamList} from '../types/navigation';
-import {getDeviceLocation, loadTrustedContacts} from '../services/nativeSafetyService';
+import {
+  getDeviceLocation,
+  loadTrustedContacts,
+  loadAlertHistory,
+  saveAlertHistory,
+} from '../services/nativeSafetyService';
 import {requestLocationPermission} from '../services/permissionsService';
 import {NariRakshaColors} from '../utils/theme';
 import {getStrings} from '../utils/i18n';
@@ -56,7 +61,8 @@ export function SOSEmergencyScreen({navigation, route}: Props) {
 
       const location = await getDeviceLocation();
       const mapsUrl = `https://maps.google.com/?q=${location.latitude},${location.longitude}`;
-      const source = route.params?.source === 'voice_trigger' ? 'Voice trigger' : 'Manual SOS';
+      const isVoiceSource = route.params?.source === 'voice_trigger';
+      const source = isVoiceSource ? 'Voice trigger' : 'Manual SOS';
       const message =
         `EMERGENCY: I may need help. This alert was prepared using NariRaksha AI (${source}).\\n` +
         `My location: ${mapsUrl}\\n` +
@@ -68,6 +74,19 @@ export function SOSEmergencyScreen({navigation, route}: Props) {
         `Coordinates ready: ${location.latitude.toFixed(5)}, ${location.longitude.toFixed(5)} (±${Math.round(location.accuracy)} m)`,
       );
       await Linking.openURL(smsUrl);
+      const previousHistory = await loadAlertHistory();
+      await saveAlertHistory([
+        {
+          id: String(Date.now()),
+          createdAt: new Date().toISOString(),
+          source: isVoiceSource ? 'voice' : 'manual',
+          latitude: location.latitude,
+          longitude: location.longitude,
+          accuracy: location.accuracy,
+          status: 'sms_draft_opened',
+        },
+        ...previousHistory,
+      ]);
     } catch (error) {
       Alert.alert(
         'Could not prepare alert',
