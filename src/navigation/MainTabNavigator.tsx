@@ -2,10 +2,10 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDashboardStore } from '../hooks/useDashboardStore';
+import { EmergencyContactsScreen } from '../screens/EmergencyContactsScreen';
 import { HomeDashboardScreen } from '../screens/HomeDashboardScreen';
 import {
   AlertHistoryPlaceholder,
-  EmergencyContactsPlaceholder,
   PrivacySettingsPlaceholder,
   StartProtectionPlaceholder,
 } from '../screens/PlaceholderRoutes';
@@ -63,7 +63,7 @@ export function MainTabNavigator() {
       />
       <Tab.Screen
         name="EmergencyContacts"
-        component={EmergencyContactsPlaceholder}
+        component={EmergencyContactsScreen}
         options={{
           title: strings.tabs.contacts,
           tabBarIcon: renderTabIcon('account-group'),
