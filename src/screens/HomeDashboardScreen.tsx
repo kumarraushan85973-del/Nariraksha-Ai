@@ -15,6 +15,7 @@ import { NariRakshaLogo } from '../components/NariRakshaLogo';
 import { StatusTile, type StatusTone } from '../components/StatusTile';
 import { useDashboardStore } from '../hooks/useDashboardStore';
 import { openAppSystemSettings } from '../services/permissionsService';
+import { loadTrustedContacts } from '../services/nativeSafetyService';
 import type {
   MainTabParamList,
   RootStackParamList,
@@ -75,6 +76,7 @@ export function HomeDashboardScreen({ navigation }: Props) {
     startProtection,
     stopProtection,
     refreshPermissions,
+    setTrustedContactsCount,
     requestMicPermission,
     requestLocationAccess,
   } = useDashboardStore();
@@ -84,7 +86,10 @@ export function HomeDashboardScreen({ navigation }: Props) {
 
   useEffect(() => {
     refreshPermissions();
-  }, [refreshPermissions]);
+    loadTrustedContacts()
+      .then(contacts => setTrustedContactsCount(contacts.length))
+      .catch(() => setTrustedContactsCount(0));
+  }, [refreshPermissions, setTrustedContactsCount]);
 
   const micDisplay = mapPermissionDisplay(micPermission, strings);
   const gpsDisplay = mapPermissionDisplay(locationPermission, strings);

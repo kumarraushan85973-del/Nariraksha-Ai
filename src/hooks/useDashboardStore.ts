@@ -21,6 +21,7 @@ export interface DashboardStoreState {
   lastPermissionCheckAt: string | null;
   setLanguage: (language: LanguageCode) => void;
   toggleLanguage: () => void;
+  setTrustedContactsCount: (count: number) => void;
   startProtection: () => void;
   stopProtection: () => void;
   refreshPermissions: () => Promise<void>;
@@ -40,7 +41,11 @@ export const useDashboardStore = create<DashboardStoreState>(set => ({
   setLanguage: language => set({ language }),
   toggleLanguage: () =>
     set(state => ({ language: state.language === 'en' ? 'hi' : 'en' })),
+  setTrustedContactsCount: count =>
+    set({ trustedContactsCount: Math.max(0, count) }),
 
+  // This state means the manual SOS controls are ready. It does NOT mean
+  // background voice monitoring is running.
   startProtection: () => set({ protectionState: 'manual_ready' }),
   stopProtection: () => set({ protectionState: 'inactive' }),
 
