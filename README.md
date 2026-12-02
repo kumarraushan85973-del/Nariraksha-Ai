@@ -1,97 +1,76 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# NariRaksha AI
 
-# Getting Started
+NariRaksha AI is a React Native Android safety app with a bilingual English/Hindi UI.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Current implementation status
 
-## Step 1: Start Metro
+- Existing dashboard, theme, and navigation are preserved.
+- Trusted contacts can be added, removed, and stored locally on the device.
+- SOS can request the device location and prepare an SMS draft containing a Google Maps location link.
+- The user must review and send the SMS from their messaging app.
+- The 112 button opens the phone dialer. The user confirms the call.
+- Continuous background voice keyword detection, automatic SMS dispatch, cloud contact delivery, account login, and Gemini assistant are not yet implemented. The app must not be treated as a guaranteed emergency response system.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Android build requirements
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+This project uses React Native 0.88.1. Use the matching toolchain:
 
-```sh
-# Using npm
-npm start
+- Node.js 22.13 or newer
+- JDK 17
+- Android Studio with Android SDK Platform 37
+- Android Build Tools 37.0.0
+- NDK 27.1.12297006 (Side by side)
+- Android SDK Command-line Tools and Platform Tools
 
-# OR using Yarn
-yarn start
+Install SDK components from Android Studio: **Tools → SDK Manager**. Set `ANDROID_HOME` to your Android SDK directory (normally `%LOCALAPPDATA%\Android\Sdk` on Windows) and add `%ANDROID_HOME%\platform-tools` to PATH.
+
+## Install dependencies
+
+From the project root in PowerShell:
+
+```powershell
+npm ci
 ```
 
-## Step 2: Build and run your app
+## Open in Android Studio
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+1. Open Android Studio.
+2. Choose **Open**.
+3. Select the project's `android` folder (not only the root folder).
+4. Wait for Gradle Sync to finish.
+5. If Android Studio asks to install the Android SDK or NDK versions listed above, install them.
+6. Select the `app` run configuration and a connected Android device or emulator.
 
-### Android
+## Build a debug APK
 
-```sh
-# Using npm
-npm run android
+From the project root:
 
-# OR using Yarn
-yarn android
+```powershell
+cd android
+.\gradlew.bat assembleDebug
 ```
 
-### iOS
+The debug APK should be created at:
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+`android\app\build\outputs\apk\debug\app-debug.apk`
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+You can also use Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 
-```sh
-bundle install
+## Install on an Android phone
+
+Enable USB debugging, connect the phone, accept the debugging prompt, and run:
+
+```powershell
+cd android
+.\gradlew.bat installDebug
 ```
 
-Then, and every time you update your native dependencies, run:
+Or copy `app-debug.apk` to your phone and install it. Android may ask you to allow installation from that file manager.
 
-```sh
-bundle exec pod install
-```
+## Safety notes
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Test location permission and location accuracy outdoors before relying on the location link.
+- Add a trusted contact and ask them to confirm the SMS draft arrives only after you press Send.
+- Test the app with non-emergency sample messages; do not call 112 for testing.
+- Background microphone access requires a visible, user-started foreground service and additional Android permission/policy work. It is deliberately not represented as active until that feature is implemented and tested.
+- Keep another emergency method available. Never depend on an untested app as your only safety plan.
