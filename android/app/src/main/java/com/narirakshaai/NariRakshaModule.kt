@@ -71,6 +71,7 @@ class NariRakshaModule(
 
     val settled = AtomicBoolean(false)
     val handler = Handler(Looper.getMainLooper())
+    lateinit var listener: LocationListener
 
     fun finish(location: Location?) {
       if (!settled.compareAndSet(false, true)) return
@@ -93,7 +94,7 @@ class NariRakshaModule(
       }
     }
 
-    val listener = object : LocationListener {
+    listener = object : LocationListener {
       override fun onLocationChanged(location: Location) {
         finish(location)
       }
